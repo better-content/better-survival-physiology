@@ -325,7 +325,12 @@ tasks.register('prepareThermalProbe', Copy) {
     from('src/nativeFixture/resources/gameteststructures') { into 'gameteststructures' }
     from 'src/nativeFixture/server.properties'
     from 'src/thermalFixture/eula.txt'
-    from('../../better-content-modpack/config/coldsweat/main.toml') { into 'config/coldsweat' }
+    from('../../better-content-modpack/config/coldsweat/main.toml') {
+        into 'config/coldsweat'
+        // This legacy fixture explicitly exercises the custom seam disabled by the pack.
+        filter { line -> line.trim().startsWith('"Disabled Temperature Modifiers" = ')
+                ? '"Disabled Temperature Modifiers" = []' : line }
+    }
     from('src/thermalFixture/world.toml') { into 'config/coldsweat' }
     into thermalRunDirectory
 }

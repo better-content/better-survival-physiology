@@ -10,6 +10,8 @@ import com.momosoftworks.coldsweat.api.temperature.modifier.compat.StormTempModi
 import com.momosoftworks.coldsweat.api.temperature.modifier.compat.ValkShipBlockTempModifier;
 import com.momosoftworks.coldsweat.api.util.Temperature;
 import com.momosoftworks.coldsweat.api.util.placement.Placement;
+import com.momosoftworks.coldsweat.api.util.placement.Mode;
+import com.momosoftworks.coldsweat.api.util.placement.Order;
 import com.momosoftworks.coldsweat.config.ConfigSettings;
 import java.util.*;
 import java.util.function.Function;
@@ -154,8 +156,29 @@ public final class AmbientRateSeam {
                     || probe.stage() != stage || probe.locals() != locals) return -1;
             index++;
         }
+        // Cold Sweat appends WaterTempModifier at runtime when rain starts (or the
+        // player enters water). Our final probe is moved after it, so its WORLD
+        // contribution is included in the final value without treating it as biome.
+        if (index < list.size() - 1 && list.get(index) instanceof WaterTempModifier) index++;
         return block && index == list.size() - 1 && list.get(index) instanceof WorldProbe finalProbe
                 && finalProbe.stage() == locals + 1 && finalProbe.locals() == locals ? locals : -1;
+    }
+
+    private static void keepWorldProbeLast(ServerPlayer player) {
+        List<TempModifier> world = Temperature.getModifiers(player, Temperature.Trait.WORLD);
+        if (world.size() < 2 || !(world.get(world.size() - 1) instanceof WaterTempModifier)
+                || !(world.get(world.size() - 2) instanceof WorldProbe finalProbe)
+                || verifiedWorldLayout(world.subList(0, world.size() - 1)) < 0) return;
+        // Only this known native late addition is allowed. Keep the same probe
+        // instance/NBT and every other modifier in its existing order.
+        Temperature.removeModifiers(player, Temperature.Trait.WORLD, modifier -> modifier == finalProbe);
+        // Cold Sweat mutates the shared Placement.LAST singleton with
+        // noDuplicates(SAME_CLASS) for rain; use an independent placement so
+        // our other WorldProbe instances cannot veto re-insertion.
+        boolean added = Temperature.addModifier(player, finalProbe, Temperature.Trait.WORLD,
+                Placement.of(Mode.ADD_AFTER, Order.LAST, modifier -> true));
+        if (verifiedLocals(player) < 0) diagnose("rain WORLD probe could not be restored last (added=" + added + "): "
+                + signature(Temperature.getModifiers(player, Temperature.Trait.WORLD)));
     }
 
     private static void record(ServerPlayer player, int stage, int locals, double value) {
@@ -232,8 +255,10 @@ public final class AmbientRateSeam {
         }
     }
 
-    @SubscribeEvent public static void rateLast(TickEvent.PlayerTickEvent event) {
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public static void rateLast(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player) || !registered()) return;
+        keepWorldProbeLast(player);
         List<TempModifier> rates = Temperature.getModifiers(player, Temperature.Trait.RATE);
         AmbientRateModifier own = null;
         int ownCount = 0;
@@ -245,7 +270,8 @@ public final class AmbientRateSeam {
             // A repeated native gather or new insulation may reorder/duplicate us.
             // Remove only our modifiers, preserving all native modifiers' order.
             Temperature.removeModifiers(player, Temperature.Trait.RATE, AmbientRateModifier.class);
-            Temperature.addModifier(player, new AmbientRateModifier(), Temperature.Trait.RATE, Placement.LAST);
+            Temperature.addModifier(player, new AmbientRateModifier(), Temperature.Trait.RATE,
+                    Placement.of(Mode.ADD_AFTER, Order.LAST, modifier -> true));
         }
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {

@@ -2,8 +2,11 @@ package com.bettercontent.bettersurvivalphysiology.fixture;
 
 import com.bettercontent.bettersurvivalphysiology.SystemicSalienceMod;
 import com.bettercontent.bettersurvivalphysiology.climate.AmbientRateSeam.AmbientRateModifier;
+import com.bettercontent.bettersurvivalphysiology.climate.AmbientRateSeam.WorldProbe;
 import com.mojang.authlib.GameProfile;
 import com.momosoftworks.coldsweat.api.temperature.modifier.TempModifier;
+import com.momosoftworks.coldsweat.api.temperature.modifier.WaterTempModifier;
+import com.momosoftworks.coldsweat.api.util.placement.Placement;
 import com.momosoftworks.coldsweat.api.util.Temperature;
 import com.momosoftworks.coldsweat.api.util.Temperature.Trait;
 import com.momosoftworks.coldsweat.config.ConfigSettings;
@@ -80,6 +83,41 @@ public final class AmbientRateNativeGameTests {
             players.forEach(PlayerFixture::close);
             throw failure;
         }
+    }
+
+    @GameTest(templateNamespace = SystemicSalienceMod.MOD_ID, template = "empty", timeoutTicks = 230)
+    public static void lateRainWaterModifierKeepsFinalProbeLast(GameTestHelper h) {
+        PlayerFixture fixture = new PlayerFixture(h, "thermal-rain", h.absolutePos(new BlockPos(0, 140, 0)),
+                "minecraft:snowy_plains");
+        h.runAfterDelay(110, () -> {
+            try {
+                Reading before = read(h, fixture.player, false);
+                // Cold Sweat adds this modifier at WORLD/LAST every 40 ticks in
+                // rain. Use that exact native insertion without relying on the
+                // disposable GameTest world's precipitation or weather state.
+                h.assertTrue(Temperature.addModifier(fixture.player, new WaterTempModifier(-0.2D),
+                        Trait.WORLD, Placement.LAST), "native water modifier was not added");
+                h.runAfterDelay(25, () -> {
+                    try {
+                        List<TempModifier> world = Temperature.getModifiers(fixture.player, Trait.WORLD);
+                        h.assertTrue(world.stream().anyMatch(WaterTempModifier.class::isInstance),
+                                "native water modifier disappeared before the probe check");
+                        h.assertTrue(world.get(world.size() - 1) instanceof WorldProbe,
+                                "rain water remained after the final WORLD probe");
+                        Reading after = read(h, fixture.player, false);
+                        double target = 100D / 72_000D;
+                        h.assertTrue(after.body < before.body, "harmful cold drift stopped in rain");
+                        h.assertTrue(Math.abs(after.rateOutput) > target * 0.5D
+                                        && Math.abs(after.rateOutput) < Math.abs(after.rateInput) * 0.9D,
+                                "rain water restored the full native cold rate");
+                        h.succeed();
+                    } finally { fixture.close(); }
+                });
+            } catch (Throwable failure) {
+                fixture.close();
+                throw failure;
+            }
+        });
     }
 
     private static Reading read(GameTestHelper h, ServerPlayer player, boolean hot) {
