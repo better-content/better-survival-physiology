@@ -201,8 +201,14 @@ if (!spicySnapshot.isFile()) {
 def spicyDependency = "bettercontent.spice.local:better-spicy-farmers:${spicyHash}"
 
 repositories {
-    flatDir { dirs beverageDirectory; content { includeGroup('bettercontent.beverage.local') } }
-    flatDir { dirs spicyDirectory; content { includeGroup('bettercontent.spice.local') } }
+    exclusiveContent {
+        forRepository { flatDir { dirs beverageDirectory } }
+        filter { includeGroup('bettercontent.beverage.local') }
+    }
+    exclusiveContent {
+        forRepository { flatDir { dirs spicyDirectory } }
+        filter { includeGroup('bettercontent.spice.local') }
+    }
     maven { url = 'https://maven.createmod.net' }
     maven { url = 'https://maven.ithundxr.dev/mirror' }
     maven { url = 'https://maven.tterrag.com/' }
