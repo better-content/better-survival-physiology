@@ -60,6 +60,7 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = SystemicSalienceMod.MOD_ID)
 public final class SalienceEvents {
     private static final UUID SPICE_MOVE = UUID.fromString("247b31f1-b115-421a-8401-fb69e209c7fa");
+    private static final UUID SPICE_HEALTH = UUID.fromString("79299dd4-9500-4149-b806-e3171be5b032");
     private static final UUID SPICE_SWIM = UUID.fromString("767811d5-130f-455d-8fa7-c007635446af");
     private static final UUID FRUIT_MOVE = UUID.fromString("613818db-da4d-42f6-ac8e-dd9c7f226c1c");
     private static final UUID FRUIT_SWIM = UUID.fromString("0d498917-ed03-4503-a129-4d403c947398");
@@ -353,6 +354,7 @@ public final class SalienceEvents {
         updateAttribute(player, "minecraft:generic.movement_speed", FRUIT_MOVE, movement, AttributeModifier.Operation.MULTIPLY_TOTAL, "salience_fruit_stride");
         updateAttribute(player, "forge:swim_speed", FRUIT_SWIM, movement, AttributeModifier.Operation.MULTIPLY_TOTAL, "salience_fruit_swim");
 
+        updateSpiceHealth(player, nutrition.spice());
         double spiceMovement = SpiceBridge.movementBonus(nutrition.spice(), amplification);
         updateAttribute(player, "minecraft:generic.movement_speed", SPICE_MOVE, spiceMovement,
                 AttributeModifier.Operation.MULTIPLY_TOTAL, "salience_spice_move");
@@ -596,6 +598,20 @@ public final class SalienceEvents {
                 player.addEffect(new MobEffectInstance(effect.getEffect(), duration, amplifier));
             }
         }
+    }
+
+    private static void updateSpiceHealth(ServerPlayer player, double spice) {
+        AttributeInstance health = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (health == null) return;
+        double bonus = .5 * spice;
+        AttributeModifier old = health.getModifier(SPICE_HEALTH);
+        if (old == null || old.getAmount() != bonus) {
+            if (old != null) health.removeModifier(old);
+            // Save with the attribute so loading current HP doesn't clip earned hearts before the first tick.
+            if (bonus > 0) health.addPermanentModifier(new AttributeModifier(SPICE_HEALTH,
+                    "salience_spice_health", bonus, AttributeModifier.Operation.MULTIPLY_TOTAL));
+        }
+        if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
     }
 
     private static double ordinary() { return SalienceConfig.FIRST; }
