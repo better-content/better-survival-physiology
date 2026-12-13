@@ -381,6 +381,8 @@ public final class SpicePhysiologyGameTests {
             f.capture(() -> {
                 f.helper.assertTrue(!armed, "Previous natural paid-portion callback completed before the next native cadence");
                 beforeHP = f.player.getHealth(); beforeSpice = DietBridge.snapshot(f.player).spice(); beforeHits = f.spy.hits.size();
+                // Diet can change max health as the serving progresses. Check it at the first debit.
+                if (portions.isEmpty()) near(f.helper, beforeHP, f.player.getMaxHealth(), "First sip starts at full HP");
                 // Only the native thirst precondition is prepared. The real provider's NORMAL END
                 // handler performs debit, reserve persistence and typed Sip; never call/post it here.
                 var thirst = f.player.getCapability(dev.ghen.thirst.foundation.common.capability.ModCapabilities.PLAYER_THIRST)
@@ -432,7 +434,7 @@ public final class SpicePhysiologyGameTests {
                 totalFraction += portion.fraction();
             }
             near(h, portions.get(0).spice(), .8 / wholePortions, "First paid sip awards canonical fraction once");
-            near(h, portions.get(0).health(), f.player.getMaxHealth() - expectedCost, "First paid sip incurs its own resolved portion HP cost");
+            near(h, portions.get(0).health(), portions.get(0).beforeHP() - expectedCost, "First paid sip incurs its own resolved portion HP cost");
             near(h, portions.get(portions.size() - 1).spice(), .8, "All paid portions sum to one canonical whole nutrition dose");
             near(h, totalGain, .8, "Actual paid nutrition deltas conserve the whole dose");
             near(h, totalFraction, 1, "Actual provider fractions conserve one whole paid serving");

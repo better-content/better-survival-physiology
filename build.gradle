@@ -203,11 +203,12 @@ def spicyDependency = "bettercontent.spice.local:better-spicy-farmers:${spicyHas
 repositories {
     exclusiveContent {
         forRepository { flatDir { dirs beverageDirectory } }
-        filter { includeGroup('bettercontent.beverage.local') }
+        // Only the raw snapshot is exclusive; ForgeGradle supplies mapped versions.
+        filter { includeVersion('bettercontent.beverage.local', 'better-drinking-water', beverageHash) }
     }
     exclusiveContent {
         forRepository { flatDir { dirs spicyDirectory } }
-        filter { includeGroup('bettercontent.spice.local') }
+        filter { includeVersion('bettercontent.spice.local', 'better-spicy-farmers', spicyHash) }
     }
     maven { url = 'https://maven.createmod.net' }
     maven { url = 'https://maven.ithundxr.dev/mirror' }
