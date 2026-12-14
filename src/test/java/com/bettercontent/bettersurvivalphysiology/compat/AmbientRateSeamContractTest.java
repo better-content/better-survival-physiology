@@ -81,7 +81,7 @@ class AmbientRateSeamContractTest {
                 "dimension re-gathers must normalize only own duplicate RATE modifiers");
 
         Path jar = Path.of(System.getProperty("salience.nativeColdSweat"));
-        assertEquals("e5e12a8b01f6b26be3e0bd5e0f819b92bd7d4a2f",
+        assertEquals("05705b6f16e1b0b8e912ce535a027997e3d07217",
                 HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(Files.readAllBytes(jar))));
         Path bytecode = Files.createTempDirectory(Path.of("build"), "native-inventory-temp-")
                 .resolve("InventoryItemsTempModifier.javap.txt");

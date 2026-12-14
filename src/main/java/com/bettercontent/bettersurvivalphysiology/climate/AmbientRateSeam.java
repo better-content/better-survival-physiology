@@ -7,7 +7,7 @@ import com.momosoftworks.coldsweat.api.registry.TempModifierRegistry;
 import com.momosoftworks.coldsweat.api.temperature.modifier.*;
 import com.momosoftworks.coldsweat.api.temperature.modifier.compat.SereneSeasonsTempModifier;
 import com.momosoftworks.coldsweat.api.temperature.modifier.compat.StormTempModifier;
-import com.momosoftworks.coldsweat.api.temperature.modifier.compat.ValkShipBlockTempModifier;
+import com.momosoftworks.coldsweat.api.temperature.modifier.SublevelBlockTempModifier;
 import com.momosoftworks.coldsweat.api.util.Temperature;
 import com.momosoftworks.coldsweat.api.util.placement.Placement;
 import com.momosoftworks.coldsweat.api.util.placement.Mode;
@@ -25,7 +25,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 
-/** Pinned Cold Sweat 2.4 ambient-only rate attribution. Does not alter WORLD, CORE or insulation. */
+/** Pinned Cold Sweat 2.4.5 ambient-only rate attribution. Does not alter WORLD, CORE or insulation. */
 public final class AmbientRateSeam {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceLocation PROBE = new ResourceLocation(SystemicSalienceMod.MOD_ID, "ambient_world_probe");
@@ -60,7 +60,7 @@ public final class AmbientRateSeam {
         Class<?> type = modifier.getClass();
         return type == BlockTempModifier.class || type == EntitiesTempModifier.class
                 || type == ThermalSourceTempModifier.class || type == WaterTempModifier.class
-                || type == ValkShipBlockTempModifier.class
+                || type == SublevelBlockTempModifier.class
                 // Cold Sweat's WORLD inventory-item modifier is a carried heat/cold source,
                 // not ambient biome exposure. A nonzero WORLD item delta must
                 // retain native RATE; this aggregate cannot distinguish two

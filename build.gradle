@@ -224,8 +224,8 @@ configurations { nativeEpicFight; nativeDiet; nativeColdSweat }
 dependencies {
     nativeEpicFight('curse.maven:epic-fight-mod-405076:8049910') { transitive = false }
     nativeDiet('curse.maven:diet-443570:4813904') { transitive = false }
-    nativeColdSweat('curse.maven:cold-sweat-506194:7893262') { transitive = false }
-    thermalFixtureRuntimeOnly fg.deobf('curse.maven:cold-sweat-506194:7893262')
+    nativeColdSweat('curse.maven:cold-sweat-506194:9391559') { transitive = false }
+    thermalFixtureRuntimeOnly fg.deobf('curse.maven:cold-sweat-506194:9391559')
     thermalFixtureRuntimeOnly fg.deobf('curse.maven:diet-443570:4813904')
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
@@ -261,10 +261,10 @@ dependencies {
     nativeFixtureRuntimeOnly fg.deobf('curse.maven:curios-api-309927:6418456')
     nativeFixtureRuntimeOnly fg.deobf('curse.maven:architectury-api-419699:5137938')
     // Spice requires Dynamic Trees at runtime; match the provider's pinned dependency.
-    nativeFixtureRuntimeOnly fg.deobf('curse.maven:dynamic-trees-252818:7502488')
+    nativeFixtureRuntimeOnly fg.deobf('curse.maven:dynamic-trees-252818:8227003')
     // The real pack supplies Patchouli; without it Dynamic Trees selects its malformed optional guide fallback.
     nativeFixtureRuntimeOnly fg.deobf('curse.maven:patchouli-306770:7731017')
-    nativeFixtureRuntimeOnly fg.deobf('curse.maven:farmers-delight-398521:8007609')
+    nativeFixtureRuntimeOnly fg.deobf('curse.maven:farmers-delight-398521:8765179')
     nativeFixtureRuntimeOnly fg.deobf('curse.maven:farmers-respite-551453:5543547')
     nativeFixtureRuntimeOnly fg.deobf('curse.maven:brewin-and-chewin-637808:6237884')
 
@@ -272,7 +272,7 @@ dependencies {
     compileOnly fg.deobf('curse.maven:brewin-and-chewin-637808:6237884')
     compileOnly fg.deobf('curse.maven:thirst-was-taken-679270:6660408')
     compileOnly fg.deobf('curse.maven:epic-fight-mod-405076:8049910')
-    compileOnly fg.deobf('curse.maven:cold-sweat-506194:7893262')
+    compileOnly fg.deobf('curse.maven:cold-sweat-506194:9391559')
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testImplementation 'org.junit.jupiter:junit-jupiter-params:5.10.2'
